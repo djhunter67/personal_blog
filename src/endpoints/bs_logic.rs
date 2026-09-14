@@ -85,7 +85,7 @@ pub async fn finances() -> HttpResponse {
 pub async fn contact() -> HttpResponse {
     let business_contact: &str = "(623) 800-2580";
     let personal_contact: &str = "(623) 555-2560";
-    let business_email: &str = "nahan@sundaylifeservices.com";
+    let business_email: &str = "nahan@hunter-homelab.com";
     let template = ContactTemplate {
         content: [business_contact, personal_contact, business_email].to_vec(),
         user: "logged in user",

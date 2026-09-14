@@ -10,4 +10,4 @@ secret:
   token_expiration: 30
   hmac_secret: ""
       
-frontend_url: "http://sundaylifeservices.com"
+frontend_url: "https://hunter-homelab.com"

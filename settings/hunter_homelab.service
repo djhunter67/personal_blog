@@ -1,12 +1,12 @@
 [Unit]
-Description=Sunday Life Services Actix Web App
+Description=Personal journaling Actix Web App
 After=network.target
 
 [Service]
 Type=simple
 User=www-data
-WorkingDirectory=/opt/sundaylife
-ExecStart=/opt/sundaylife/app
+WorkingDirectory=/opt/hunter_homelab
+ExecStart=/opt/hunter_homelab/app
 Restart=always
 Environment=RUST_LOG=info
 
