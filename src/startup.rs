@@ -13,6 +13,7 @@ use tracing::{instrument, warn};
 pub const PARSE_COUNT: u8 = 9;
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
+#[allow(clippy::too_many_lines)]
 #[instrument(
     name = "Running the server",
     target = "demo_web_app",
