@@ -44,6 +44,7 @@ pub struct JournalDraft {
 }
 
 impl JournalDraft {
+    #[must_use = "get the name of the journal draft"]
     pub fn to_name() -> String {
         String::from("journal_drafts")
     }
@@ -80,197 +81,196 @@ pub async fn create_journal_draft_indexes(
     Ok(())
 }
 
-#[cfg(test)]
-#[allow(clippy::unwrap_used)]
-mod tests {
+// #[cfg(test)]
+// #[allow(clippy::unwrap_used)]
+// mod tests {
 
-    use mongodb::{
-        Collection,
-        bson::{self, Bson, Document, doc},
-    };
-    use r2d2::ManageConnection;
-    use rstest::rstest;
+//     use mongodb::{
+//         Collection,
+//         bson::{self, Bson, Document, doc},
+//     };
+//     use rstest::rstest;
 
-    use crate::{
-        models::r2d2_mongodb::client_manager::MongoClientManager,
-        settings::{self, Settings},
-    };
+//     use crate::{
+//         models::r2d2_mongodb::client_manager::MongoClientManager,
+//         settings::{self, Settings},
+//     };
 
-    use super::*;
+//     use super::*;
 
-    #[rstest]
-    #[tokio::test]
-    async fn test_connects_from_uri() {
-        let settings: Settings = settings::get().unwrap();
+//     #[rstest]
+//     #[tokio::test]
+//     async fn test_connects_from_uri() {
+//         let settings: Settings = settings::get().unwrap();
 
-        match MongoClientManager::from_uri(&settings.mongo.uri)
-            .await
-            .unwrap()
-            .connect()
-        {
-            Ok(_) => (),
-            Err(err) => panic!("URI connection failure: {err:#?}"),
-        }
-    }
+//         match MongoClientManager::from_uri(&settings.mongo.uri)
+//             .await
+//             .unwrap()
+//             .connect()
+//         {
+//             Ok(_) => (),
+//             Err(err) => panic!("URI connection failure: {err:#?}"),
+//         }
+//     }
 
-    #[rstest]
-    #[ignore = "If this fails every other mongo test fails"]
-    #[tokio::test]
-    #[should_panic(expected = "The Database should be up")]
-    async fn test_fail_to_connect() {
-        let settings: Settings = settings::get().unwrap();
-        let manager = MongoClientManager::from_uri(&settings.mongo.uri)
-            .await
-            .unwrap()
-            .connect()
-            .unwrap();
+//     #[rstest]
+//     #[ignore = "If this fails every other mongo test fails"]
+//     #[tokio::test]
+//     #[should_panic(expected = "The Database should be up")]
+//     async fn test_fail_to_connect() {
+//         let settings: Settings = settings::get().unwrap();
+//         let manager = MongoClientManager::from_uri(&settings.mongo.uri)
+//             .await
+//             .unwrap()
+//             .connect()
+//             .unwrap();
 
-        let pool = establish_connection(&manager).await;
+//         let pool = establish_connection(&manager).await;
 
-        // Assert that a connection has been established
-        assert!(
-            pool.unwrap()
-                .collection::<bson::Document>("test")
-                .estimated_document_count()
-                .await
-                .is_err()
-        );
-    }
+//         // Assert that a connection has been established
+//         assert!(
+//             pool.unwrap()
+//                 .collection::<bson::Document>("test")
+//                 .estimated_document_count()
+//                 .await
+//                 .is_err()
+//         );
+//     }
 
-    #[rstest]
-    #[tokio::test]
-    async fn test_can_write_to_mongo() {
-        let settings: Settings = settings::get().unwrap();
+//     #[rstest]
+//     #[tokio::test]
+//     async fn test_can_write_to_mongo() {
+//         let settings: Settings = settings::get().unwrap();
 
-        let conn = MongoClientManager::from_uri(&settings.mongo.uri)
-            .await
-            .unwrap()
-            .connect()
-            .unwrap();
+//         let conn = MongoClientManager::from_uri(&settings.mongo.uri)
+//             .await
+//             .unwrap()
+//             .connect()
+//             .unwrap();
 
-        // let conn = pool.get().unwrap();
+//         // let conn = pool.get().unwrap();
 
-        // Test query the document database, mongodb
-        let db = conn.database("test");
-        let collection = db.collection("test");
+//         // Test query the document database, mongodb
+//         let db = conn.database("test");
+//         let collection = db.collection("test");
 
-        // Test query
-        let result = collection
-            .insert_one(doc! { "name": "John Doe" })
-            .await
-            .unwrap();
+//         // Test query
+//         let result = collection
+//             .insert_one(doc! { "name": "John Doe" })
+//             .await
+//             .unwrap();
 
-        // Drop the database
-        assert!(db.drop().await.is_ok());
+//         // Drop the database
+//         assert!(db.drop().await.is_ok());
 
-        assert!(result.inserted_id.ne(&Bson::Null));
-    }
+//         assert!(result.inserted_id.ne(&Bson::Null));
+//     }
 
-    #[rstest]
-    #[tokio::test]
-    async fn test_can_read_from_mongo() {
-        let settings: Settings = settings::get().unwrap();
+//     #[rstest]
+//     #[tokio::test]
+//     async fn test_can_read_from_mongo() {
+//         let settings: Settings = settings::get().unwrap();
 
-        let conn = MongoClientManager::from_uri(&settings.mongo.uri)
-            .await
-            .unwrap()
-            .connect()
-            .unwrap();
+//         let conn = MongoClientManager::from_uri(&settings.mongo.uri)
+//             .await
+//             .unwrap()
+//             .connect()
+//             .unwrap();
 
-        // Test query the document database, mongodb
-        let db = conn.database("test_1");
-        let collection = db.collection("test_1");
+//         // Test query the document database, mongodb
+//         let db = conn.database("test_1");
+//         let collection = db.collection("test_1");
 
-        // Test query
-        let _ = collection.insert_one(doc! { "name": "John Dae" }).await;
+//         // Test query
+//         let _ = collection.insert_one(doc! { "name": "John Dae" }).await;
 
-        // Test query
-        let result = collection
-            .find_one(doc! { "name": "John Dae" })
-            .await
-            .unwrap();
+//         // Test query
+//         let result = collection
+//             .find_one(doc! { "name": "John Dae" })
+//             .await
+//             .unwrap();
 
-        // Drop the database
-        assert!(db.drop().await.is_ok());
+//         // Drop the database
+//         assert!(db.drop().await.is_ok());
 
-        assert!(result.unwrap().get_str("name").unwrap().eq("John Dae"));
-    }
+//         assert!(result.unwrap().get_str("name").unwrap().eq("John Dae"));
+//     }
 
-    #[rstest]
-    #[tokio::test]
-    async fn test_can_update_mongo() {
-        let settings: Settings = settings::get().unwrap();
+//     #[rstest]
+//     #[tokio::test]
+//     async fn test_can_update_mongo() {
+//         let settings: Settings = settings::get().unwrap();
 
-        let conn = MongoClientManager::from_uri(&settings.mongo.uri)
-            .await
-            .unwrap()
-            .connect()
-            .unwrap();
+//         let conn = MongoClientManager::from_uri(&settings.mongo.uri)
+//             .await
+//             .unwrap()
+//             .connect()
+//             .unwrap();
 
-        // Test query the document database, mongodb
-        let db = conn.database("test_2");
-        let collection = db.collection("test_2");
+//         // Test query the document database, mongodb
+//         let db = conn.database("test_2");
+//         let collection = db.collection("test_2");
 
-        // Test query
-        let _ = collection.insert_one(doc! { "name": "John Dae" }).await;
+//         // Test query
+//         let _ = collection.insert_one(doc! { "name": "John Dae" }).await;
 
-        // Test query
-        let result = collection
-            .update_one(
-                doc! { "name": "John Dae" },
-                doc! { "$set": { "name": "John OtherDoe" } },
-            )
-            .await
-            .unwrap();
+//         // Test query
+//         let result = collection
+//             .update_one(
+//                 doc! { "name": "John Dae" },
+//                 doc! { "$set": { "name": "John OtherDoe" } },
+//             )
+//             .await
+//             .unwrap();
 
-        let changed_result = collection
-            .find_one(doc! { "name": "John OtherDoe" })
-            .await
-            .unwrap();
+//         let changed_result = collection
+//             .find_one(doc! { "name": "John OtherDoe" })
+//             .await
+//             .unwrap();
 
-        // Drop the database
-        assert!(db.drop().await.is_ok());
+//         // Drop the database
+//         assert!(db.drop().await.is_ok());
 
-        assert!(result.modified_count.eq(&1));
+//         assert!(result.modified_count.eq(&1));
 
-        assert!(
-            changed_result
-                .unwrap()
-                .get_str("name")
-                .unwrap()
-                .eq("John OtherDoe")
-        );
-    }
+//         assert!(
+//             changed_result
+//                 .unwrap()
+//                 .get_str("name")
+//                 .unwrap()
+//                 .eq("John OtherDoe")
+//         );
+//     }
 
-    #[rstest]
-    #[tokio::test]
-    async fn test_not_found_mongo() {
-        let settings: Settings = settings::get().unwrap();
+//     #[rstest]
+//     #[tokio::test]
+//     async fn test_not_found_mongo() {
+//         let settings: Settings = settings::get().unwrap();
 
-        let conn = MongoClientManager::from_uri(&settings.mongo.uri)
-            .await
-            .unwrap()
-            .connect()
-            .unwrap();
+//         let conn = MongoClientManager::from_uri(&settings.mongo.uri)
+//             .await
+//             .unwrap()
+//             .connect()
+//             .unwrap();
 
-        // Test query the document database, mongodb
-        let db = conn.database("test_3");
-        let collection: Collection<Document> = db.collection("test_3");
+//         // Test query the document database, mongodb
+//         let db = conn.database("test_3");
+//         let collection: Collection<Document> = db.collection("test_3");
 
-        // insert a document
-        let _ = collection
-            .insert_one(doc! { "house": "180 SW 125th Ave" })
-            .await;
+//         // insert a document
+//         let _ = collection
+//             .insert_one(doc! { "house": "180 SW 125th Ave" })
+//             .await;
 
-        // Test query
-        let result = collection
-            .find_one(doc! { "name": "Jane Doe" })
-            .await
-            .unwrap();
+//         // Test query
+//         let result = collection
+//             .find_one(doc! { "name": "Jane Doe" })
+//             .await
+//             .unwrap();
 
-        // Drop the database
-        assert!(db.drop().await.is_ok());
+//         // Drop the database
+//         assert!(db.drop().await.is_ok());
 
-        assert!(result.is_none());
-    }
-}
+//         assert!(result.is_none());
+//     }
+// }

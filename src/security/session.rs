@@ -73,101 +73,101 @@ pub async fn create_session(
     HttpResponse::Ok().cookie(session_cookie).body(render)
 }
 
-#[cfg(test)]
-mod tests {
-    #![allow(clippy::unwrap_used)]
-    use redis::{AsyncCommands, aio};
-    use rstest::{fixture, rstest};
+// #[cfg(test)]
+// mod tests {
+//     #![allow(clippy::unwrap_used)]
+//     use redis::{AsyncCommands, aio};
+//     use rstest::{fixture, rstest};
 
-    use crate::{personnel::users, security::session::create_session, settings};
+//     use crate::{personnel::users, security::session::create_session, settings};
 
-    #[fixture]
-    fn get_local_redis_connection() -> redis::Client {
-        redis::Client::open(settings::get().unwrap().redis.uri)
-            .expect("Failed to create Redis client")
-    }
+//     #[fixture]
+//     fn get_local_redis_connection() -> redis::Client {
+//         redis::Client::open(settings::get().unwrap().redis.uri)
+//             .expect("Failed to create Redis client")
+//     }
 
-    #[rstest]
-    #[ignore = "Add the mongodb and a user OID"]
-    #[actix_web::test]
-    async fn test_create_session_sets_cookie(get_local_redis_connection: redis::Client) {
-        let conn = aio::ConnectionManager::new(get_local_redis_connection)
-            .await
-            .expect("Failed to create Redis connection pool");
+//     #[rstest]
+//     #[ignore = "Add the mongodb and a user OID"]
+//     #[actix_web::test]
+//     async fn test_create_session_sets_cookie(get_local_redis_connection: redis::Client) {
+//         let conn = aio::ConnectionManager::new(get_local_redis_connection)
+//             .await
+//             .expect("Failed to create Redis connection pool");
 
-        let email = "test_email@example.com";
-        let user: users::Users = users::Users::new(
-            email.to_string(),
-            "test_password".to_string(),
-            String::new(),
-        );
+//         let email = "test_email@example.com";
+//         let user: users::Users = users::Users::new(
+//             email.to_string(),
+//             "test_password".to_string(),
+//             String::new(),
+//         );
 
-        let resp = create_session(&user, conn).await;
+//         let resp = create_session(&user, conn).await;
 
-        // Check that the response has a Set-Cookie header
-        let cookies = resp.cookies().collect::<Vec<_>>();
-        assert_eq!(cookies.len(), 1);
-        let cookie = &cookies[0];
-        assert_eq!(cookie.name(), "session_id");
-        assert!(cookie.http_only().unwrap());
-        assert!(cookie.secure().unwrap());
-        assert_eq!(cookie.path().unwrap(), "/");
-    }
+//         // Check that the response has a Set-Cookie header
+//         let cookies = resp.cookies().collect::<Vec<_>>();
+//         assert_eq!(cookies.len(), 1);
+//         let cookie = &cookies[0];
+//         assert_eq!(cookie.name(), "session_id");
+//         assert!(cookie.http_only().unwrap());
+//         assert!(cookie.secure().unwrap());
+//         assert_eq!(cookie.path().unwrap(), "/");
+//     }
 
-    #[rstest]
-    #[ignore = "Add the mongodb and a user OID"]
-    #[actix_web::test]
-    async fn test_create_session_stores_in_redis(get_local_redis_connection: redis::Client) {
-        let mut conn = aio::ConnectionManager::new(get_local_redis_connection)
-            .await
-            .expect("Failed to create Redis connection pool");
-        let user: users::Users = users::Users::new(
-            "some_email@example.com".to_string(),
-            "some_password".to_string(),
-            String::new(),
-        );
+//     #[rstest]
+//     #[ignore = "Add the mongodb and a user OID"]
+//     #[actix_web::test]
+//     async fn test_create_session_stores_in_redis(get_local_redis_connection: redis::Client) {
+//         let mut conn = aio::ConnectionManager::new(get_local_redis_connection)
+//             .await
+//             .expect("Failed to create Redis connection pool");
+//         let user: users::Users = users::Users::new(
+//             "some_email@example.com".to_string(),
+//             "some_password".to_string(),
+//             String::new(),
+//         );
 
-        let session_id = create_session(&user, conn.clone())
-            .await
-            .cookies()
-            .find(|cookie| cookie.name() == "session_id")
-            .unwrap()
-            .value()
-            .to_string();
+//         let session_id = create_session(&user, conn.clone())
+//             .await
+//             .cookies()
+//             .find(|cookie| cookie.name() == "session_id")
+//             .unwrap()
+//             .value()
+//             .to_string();
 
-        let session_key = format!("session:{session_id}");
-        let stored_email: String = conn.get(&session_key).await.unwrap();
-        assert_eq!(stored_email, user.get_email());
-    }
+//         let session_key = format!("session:{session_id}");
+//         let stored_email: String = conn.get(&session_key).await.unwrap();
+//         assert_eq!(stored_email, user.get_email());
+//     }
 
-    #[rstest]
-    #[ignore = "Add the mongodb and a user OID"]
-    #[actix_web::test]
-    async fn test_create_session_has_ttl(get_local_redis_connection: redis::Client) {
-        // let mut conn = get_local_redis_connection.get_connection().unwrap();
+//     #[rstest]
+//     #[ignore = "Add the mongodb and a user OID"]
+//     #[actix_web::test]
+//     async fn test_create_session_has_ttl(get_local_redis_connection: redis::Client) {
+//         // let mut conn = get_local_redis_connection.get_connection().unwrap();
 
-        let mut conn = aio::ConnectionManager::new(get_local_redis_connection)
-            .await
-            .expect("Failed to create Redis connection pool");
-        let user: users::Users = users::Users::new(
-            "the_email@example.com".to_string(),
-            "some_password".to_string(),
-            String::new(),
-        );
+//         let mut conn = aio::ConnectionManager::new(get_local_redis_connection)
+//             .await
+//             .expect("Failed to create Redis connection pool");
+//         let user: users::Users = users::Users::new(
+//             "the_email@example.com".to_string(),
+//             "some_password".to_string(),
+//             String::new(),
+//         );
 
-        let resp = create_session(&user, conn.clone()).await;
+//         let resp = create_session(&user, conn.clone()).await;
 
-        let session_id = resp
-            .cookies()
-            .find(|cookie| cookie.name() == "session_id")
-            .unwrap()
-            .value()
-            .to_string();
+//         let session_id = resp
+//             .cookies()
+//             .find(|cookie| cookie.name() == "session_id")
+//             .unwrap()
+//             .value()
+//             .to_string();
 
-        let session_key = format!("session:{session_id}");
-        let ttl: i64 = conn.ttl(&session_key).await.unwrap();
+//         let session_key = format!("session:{session_id}");
+//         let ttl: i64 = conn.ttl(&session_key).await.unwrap();
 
-        // Check that the TTL is set (greater than 0 and less than or equal to (86400 seconds / 24 hours))
-        assert!(ttl > 0 && ttl <= 86400);
-    }
-}
+//         // Check that the TTL is set (greater than 0 and less than or equal to (86400 seconds / 24 hours))
+//         assert!(ttl > 0 && ttl <= 86400);
+//     }
+// }

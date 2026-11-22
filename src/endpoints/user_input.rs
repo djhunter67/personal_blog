@@ -45,6 +45,7 @@ type Oid = mongodb::bson::oid::ObjectId;
 /// View the data the application stores
 #[derive(Debug, Serialize, Deserialize)]
 pub struct BlogPost {
+    #[serde(default)]
     title: String,
     body: String,
     author: String,
