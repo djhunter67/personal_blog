@@ -57,7 +57,17 @@ pub async fn index(
         Ok(id) => id,
         Err(err) => {
             tracing::error!("Unable to validate the user: {err:#?}");
-            return HttpResponse::InternalServerError().json(format!("{err:#?}"));
+            // return HttpResponse::InternalServerError().json(format!("{err:#?}"));
+            tracing::error!("User cookie not found: {:#?}", req.connection_info());
+
+            let var_name = String::new();
+            let var_name = IndexTemplate::new("Home".to_string(), vec![], var_name, false);
+
+            let rendered = var_name.render().expect("Failed to render template");
+
+            return HttpResponse::Ok()
+                .content_type(ContentType::html())
+                .body(rendered);
         }
     };
 
@@ -73,7 +83,7 @@ pub async fn index(
     tracing::info!("Creating the session key");
     let session_key = format!(
         "{}{}",
-        &settings::get()
+        settings::get()
             .expect("Unable to procure the app settings")
             .redis
             .key,
@@ -150,8 +160,7 @@ pub async fn index(
                 }
             }
 
-            let var_name =
-                IndexTemplate::new("Home".to_string(), blog_post, email.to_string(), true);
+            let var_name = IndexTemplate::new("Home".to_string(), blog_post, email.clone(), true);
 
             let rendered = var_name.render().expect("Failed to render template");
 
