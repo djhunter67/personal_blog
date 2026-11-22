@@ -16,6 +16,7 @@ $rosy-taupe: hsla(9, 23%, 61%, 1);
 $lavender-veil: hsla(282, 79%, 94%, 1);
 $frosted-blue: hsla(194, 95%, 76%, 1);
 $pacific-blue: hsla(191, 59%, 55%, 1);
+$dark-blue: hsla(210, 100%, 20%, 1);
 
 
 html {
@@ -71,13 +72,13 @@ body {
 	#template__pages {
 		display: grid;
 		// min-height: 60svh;
-		background-color: $light-blue;
+		background-color: $dark-blue;
 		overflow-x: hidden;
 	}
 
 	#template__footer {
 		margin-block-start: auto;
-		background-color: $light-red;
+		background-color: $dark-blue;;
 		color: $white;
 		text-align: center;
 		overflow-x: hidden;
