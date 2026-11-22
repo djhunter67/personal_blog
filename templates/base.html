@@ -103,8 +103,17 @@
       <section id="template__footer__main">
 	<button
 	  onclick="window.location.href='https://christerpher.com'"
-	  >
+	>
 	  ABOUT
+	</button>
+	<button
+	  id="template__footer__help"
+	  hx-get="/help"
+	  hx-target="#template__footer__help"
+	  hx-swap="outerHMTL"
+	  hx-trigger="click"
+	>
+	  HELP
 	</button>
       </section>
       <aside id="template__footer__version">

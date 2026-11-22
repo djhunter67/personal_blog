@@ -237,3 +237,9 @@ impl<'a> ErrorPage<'a> {
         }
     }
 }
+
+#[derive(Template)]
+#[template(path = "parts/helper.html")]
+pub struct HelperTemplate {
+    pub message: String,
+}

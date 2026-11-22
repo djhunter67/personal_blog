@@ -376,12 +376,12 @@ pub async fn settings_icon() -> Result<fs::NamedFile, actix_web::Error> {
     }
 }
 
-#[actix_web::get("/rand_images/{num}")]
 #[tracing::instrument(
     name = "Serving random_images to replace pravator dep.",
     level = "info",
     target = "Random images"
 )]
+#[actix_web::get("/rand_images/{num}")]
 pub async fn random_images(num: web::Path<u8>) -> Result<fs::NamedFile, actix_web::Error> {
     tracing::info!("Serving random images that replace pravatar");
 

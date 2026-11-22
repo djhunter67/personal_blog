@@ -2,6 +2,8 @@
 use actix_web::{HttpResponse, get, http::header::ContentType};
 use askama::Template;
 
+use crate::endpoints::templates;
+
 #[derive(Template)]
 #[template(path = "parts/schedule.part.html")]
 struct ScheduleTemplate<'a> {
@@ -96,4 +98,22 @@ pub async fn contact() -> HttpResponse {
     HttpResponse::Ok()
         .content_type(ContentType::html())
         .body(template)
+}
+
+#[tracing::instrument(
+    name = "Providing a help message.",
+    level = "info",
+    target = "Footer Buttons"
+)]
+#[actix_web::get("/help")]
+pub async fn help() -> HttpResponse {
+    tracing::debug!("help box loaded");
+
+    let template = templates::HelperTemplate {
+        message: String::from("Shift + Scroll; will horizontally scroll"),
+    };
+
+    let template = template.render().expect("Login page render error");
+
+    HttpResponse::Ok().body(template)
 }

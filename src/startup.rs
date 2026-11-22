@@ -118,6 +118,7 @@ async fn run(
             .service(endpoints::bs_logic::testimonials)
             .service(endpoints::bs_logic::finances)
             .service(endpoints::bs_logic::contact)
+            .service(endpoints::bs_logic::help)
             .service(
                 web::scope("/v1")
                     .service(index::create_post)
