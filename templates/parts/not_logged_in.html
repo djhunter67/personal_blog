@@ -17,20 +17,6 @@
     <div
       class="card__buttons"
       >
-      <button
-	hx-post="/v1/edit_submission"
-	hx-target="#main__info_cards"
-	hx-swap="outerHTML"
-	hx-vals='{
-		 "title": "LOGIN to create a CARD TITLE",
-		 "body": "LOGIN to create a CARD BODY",
-		 "author": "LOGIN to create a CARD AUTHOR",
-		 "user_id": "LOGIN to create a USER's ID'",
-		 "_id": "LOGIN to create a CARD ID"
-		 }'
-	type="button"
-	>DETAILS
-      </button>
     </div>
   </div>
   {% endfor %}
