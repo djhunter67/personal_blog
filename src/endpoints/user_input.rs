@@ -7,7 +7,7 @@ use actix_web::{
 };
 use askama::Template;
 use futures::StreamExt;
-use mongodb::bson::{DateTime as BsonDateTime, doc};
+use mongodb::bson::{self, DateTime as BsonDateTime, doc};
 use redis::{AsyncCommands, aio};
 use serde::{Deserialize, Serialize};
 use tracing::instrument;
@@ -209,8 +209,8 @@ impl BlogPost {
     }
 
     #[must_use]
-    pub fn get_image(&self) -> Image {
-        self.image.clone().expect("No Image available")
+    pub fn get_image(&self) -> Option<Image> {
+        self.image.clone()
     }
 
     #[must_use]
@@ -867,7 +867,7 @@ pub async fn post_image(
 
         // Give the file size in Mega Bytes not Mega bits
         let img_size: f64 = f64::from(u32::try_from(img.size).expect("")) / (1024.0 * 1024.0);
-        tracing::warn!("Image size in Mb: {img_size:.2} MB");
+        tracing::warn!("Image size in Mb: {img_size:.3} MB");
 
         let img_location: &str = &img.file.path().to_string_lossy();
 
@@ -917,9 +917,38 @@ pub async fn post_image(
 
         let mut image_to_save: Image = Image::from(image);
 
-        image_to_save.source = bytes;
+        image_to_save.source = bson::Binary {
+            subtype: bson::spec::BinarySubtype::Generic,
+            bytes,
+        };
 
         tracing::warn!("Raw image size: {}", image_to_save.size);
+        let image_size: u64 = match image_to_save
+            .size
+            .split_whitespace()
+            .next()
+            .expect("no first value")
+            .parse::<u64>()
+        {
+            Ok(val) => val,
+            Err(err) => {
+                tracing::error!("Unable to convert the size of the image: {err:#?}");
+                0
+            }
+        };
+
+        let reference_size: u64 = 16_777_216 / (1024 * 1024);
+
+        tracing::warn!(
+            "Comaparing: {image_size:.2} - {reference_size:.2} => too big? {}",
+            image_size > reference_size
+        );
+        if image_size > reference_size {
+            tracing::error!("The image size is too large");
+            return HttpResponse::Ok().body(format!(
+                "Image too large: {image_size:.2} MB is greater than the {reference_size:.2} MB limit"
+            ));
+        }
 
         let oid: String = match db.insert_one(image_to_save).await {
             Ok(oid) => oid

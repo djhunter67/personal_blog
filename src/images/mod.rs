@@ -4,6 +4,7 @@ use actix_files as fs;
 use actix_multipart::form::{MultipartForm, tempfile::TempFile};
 use actix_web::web;
 use actix_web::{HttpResponse, Responder};
+use mongodb::bson;
 use rand::seq::IndexedRandom;
 use serde::Deserialize;
 use serde::Serialize;
@@ -18,8 +19,8 @@ pub struct ImageUpload {
 pub struct Image {
     pub file: String,
     pub metadata: String,
-    pub size: u32,
-    pub source: Vec<u8>,
+    pub size: String,
+    pub source: bson::Binary,
 }
 
 impl From<ImageUpload> for Image {
@@ -44,14 +45,15 @@ impl From<ImageUpload> for Image {
                 })
             },
             size: {
-                value.image.as_ref().map_or(0, |image_size| {
-                    image_size
-                        .size
-                        .try_into()
-                        .expect("Unable to convert image size")
-                })
+                value.image.as_ref().map_or_else(
+                    || String::from("0"),
+                    |image_size| format!("{} MB", image_size.size / (1024 * 1024)),
+                )
             },
-            source: vec![],
+            source: bson::Binary {
+                subtype: bson::spec::BinarySubtype::Generic,
+                bytes: vec![],
+            },
         }
     }
 }

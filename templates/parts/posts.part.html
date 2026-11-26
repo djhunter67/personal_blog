@@ -2,8 +2,8 @@
   <div class="card">
     <div class="card__header">
       <h4>{{ i + 1 }}</h4>
-      {% if card.is_image() %}
-      <img src="{{card.get_image().file}}" alt="custom image">
+      {% if !card.is_image() %}
+      <img src="{{card.get_image().unwrap().file}}" alt="custom image">
 	{% else %}
       <img src="/static/rand_images/{{i}}" alt="stock image">
 	{% endif %}
