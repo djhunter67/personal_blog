@@ -1,4 +1,3 @@
-use std::fs as fss;
 use std::path;
 
 use actix_files as fs;
@@ -6,11 +5,55 @@ use actix_multipart::form::{MultipartForm, tempfile::TempFile};
 use actix_web::web;
 use actix_web::{HttpResponse, Responder};
 use rand::seq::IndexedRandom;
+use serde::Deserialize;
+use serde::Serialize;
 
 #[derive(Debug, MultipartForm)]
 pub struct ImageUpload {
     #[multipart(rename = "post_image")]
     pub image: Option<TempFile>,
+}
+
+#[derive(Debug, Serialize, Clone, Deserialize)]
+pub struct Image {
+    pub file: String,
+    pub metadata: String,
+    pub size: u32,
+    pub source: Vec<u8>,
+}
+
+impl From<ImageUpload> for Image {
+    fn from(value: ImageUpload) -> Self {
+        Self {
+            file: {
+                value.image.as_ref().map_or_else(String::new, |image_file| {
+                    image_file
+                        .file_name
+                        .as_ref()
+                        .expect("No file to get")
+                        .clone()
+                })
+            },
+            metadata: {
+                value.image.as_ref().map_or_else(String::new, |image_meta| {
+                    image_meta
+                        .content_type
+                        .as_ref()
+                        .expect("No mime type provided")
+                        .to_string()
+                })
+            },
+            size: {
+                value.image.as_ref().map_or(0, |image_size| {
+                    image_size
+                        .size
+                        .try_into()
+                        .expect("Unable to convert image size")
+                })
+            },
+            source: vec![],
+        }
+    }
 }
 
 #[actix_web::get("/favicon")]
@@ -389,7 +432,7 @@ pub async fn random_images(num: web::Path<u8>) -> Result<fs::NamedFile, actix_we
 
     let path: String = ["static/", "imgs/", "rand_set/"].concat();
 
-    let dir = fss::read_dir(&path);
+    let dir = std::fs::read_dir(&path);
     if let Ok(entries) = dir {
         tracing::debug!("The found files: {entries:#?}");
         for entry in entries.filter_map(std::result::Result::ok) {

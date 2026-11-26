@@ -77,7 +77,7 @@ impl Users {
     }
 
     /// Take in a plain-text unencrypted password to check against
-    /// It is expected the the ``user_to_check` is the ``Users`` pulled directly from the database
+    /// It is expected the the ``user_to_check`` is the ``Users`` pulled directly from the database
     #[instrument(
         name = "Ensure the passwords are equivalent",
         level = "info",

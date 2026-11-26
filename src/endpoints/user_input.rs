@@ -7,17 +7,14 @@ use actix_web::{
 };
 use askama::Template;
 use futures::StreamExt;
-use mongodb::{
-    bson::{DateTime as BsonDateTime, doc},
-    options,
-};
+use mongodb::bson::{DateTime as BsonDateTime, doc};
 use redis::{AsyncCommands, aio};
 use serde::{Deserialize, Serialize};
 use tracing::instrument;
 
 use crate::{
     endpoints::templates::{IndexTemplate, IndivPost, JournalPostEditor},
-    images::ImageUpload,
+    images::{Image, ImageUpload},
     models::{
         mongo::{self, JournalDraft},
         redis_conf::authenticated_user_id,
@@ -57,6 +54,8 @@ pub struct BlogPost {
     date: BsonDateTime,
     #[serde(default)]
     logged_in: bool,
+    #[serde(default)]
+    image: Option<Image>,
 }
 
 fn default_date() -> BsonDateTime {
@@ -76,6 +75,7 @@ impl BlogPost {
         user_id: String,
         post_id: Option<Oid>,
         logged_in: bool,
+        image: Option<Image>,
     ) -> Self {
         Self {
             title,
@@ -85,6 +85,7 @@ impl BlogPost {
             post_id,
             date: BsonDateTime::from_system_time(chrono::Utc::now().into()),
             logged_in,
+            image,
         }
     }
 
@@ -205,6 +206,16 @@ impl BlogPost {
     #[must_use]
     pub fn get_post_id(&self) -> Oid {
         self.post_id.unwrap_or_default()
+    }
+
+    #[must_use]
+    pub fn get_image(&self) -> Image {
+        self.image.clone().expect("No Image available")
+    }
+
+    #[must_use]
+    pub const fn is_image(&self) -> bool {
+        self.image.is_none()
     }
 }
 
@@ -330,6 +341,9 @@ pub async fn submit_text(
     input.toggle_logged_in();
     input.set_user_id(user_oid.to_string());
     input.set_post_id(Some(Oid::new()));
+    // if let Some(image) = input.image {
+    //     let image_conversion: Image =
+    // }
 
     let journal_entries = match mongo::establish_connection(&mongo_client).await {
         Ok(conn) => conn,
@@ -581,14 +595,15 @@ pub async fn update_text(
     }
     };
 
-    let options = options::FindOneAndUpdateOptions::builder()
-        //     .sort(doc! { "date": -1 }) // Sort by date in descending order
-        .return_document(options::ReturnDocument::After) // Return the updated document
-        .build();
+    // let options: options::FindOneAndUpdateOptions = options::FindOneAndUpdateOptions::builder()
+    //     .max_time(Some(std::time::Duration::from_secs(5)))
+    //     .return_blog(Some(options::ReturnDocument::After)) // Return the updated blog
+    //     .sort(doc! { "date": -1 }) // Sort by date in descending order
+    //     .build();
 
     let _entry: BlogPost = match journal_entries
         .find_one_and_update(filter, update_doc)
-        .with_options(options)
+        // .with_options(options)
         .await
     {
         Ok(Some(entry)) => {
@@ -707,13 +722,13 @@ pub async fn delete_submission(
                     //
                     while let Some(result) = user_cursor.next().await {
                         match result {
-                            Ok(document) => {
-                                blog_post.push(document); //
+                            Ok(blog) => {
+                                blog_post.push(blog); //
                             }
                             Err(err) => {
-                                tracing::error!("Error retrieving document: {err:#?}");
+                                tracing::error!("Error retrieving blog: {err:#?}");
                                 return HttpResponse::InternalServerError()
-                                    .json(format!("Error retrieving document: {err:#?}"));
+                                    .json(format!("Error retrieving blog: {err:#?}"));
                             }
                         }
                     }
@@ -843,7 +858,6 @@ pub async fn post_image(
     tracing::info!(%user_oid, "User is authenticated");
 
     // Handle the image upload logic here
-
     if let Some(img) = &image.image {
         tracing::warn!(
             size = img.size / (1024 * 1024),
@@ -886,7 +900,42 @@ pub async fn post_image(
         //     .expect("Image has no name")
         //     .to_string();
 
-        return HttpResponse::Ok().body(format!("Image file size is: {img_size:.3} Mb"));
+        // Save the image to a collection of images
+        let db = mongo::establish_connection(&mongo_client)
+            .await
+            .expect("mongo error")
+            .collection::<Image>("Images");
+
+        // Security consideration: The binary, here, could be exectuable code
+        let bytes = match std::fs::read(&*img.file.path().to_string_lossy()) {
+            Ok(data) => data,
+            Err(err) => {
+                tracing::error!("Unable to parse the image as binary: {err}");
+                vec![]
+            }
+        };
+
+        let mut image_to_save: Image = Image::from(image);
+
+        image_to_save.source = bytes;
+
+        tracing::warn!("Raw image size: {}", image_to_save.size);
+
+        let oid: String = match db.insert_one(image_to_save).await {
+            Ok(oid) => oid
+                .inserted_id
+                .as_object_id()
+                .expect("Incorrect ID format")
+                .to_string(),
+            Err(err) => {
+                tracing::error!("Unable to insert an Image to the DB: {err}");
+                return HttpResponse::Ok().json(format!("{err}"));
+            }
+        };
+
+        return HttpResponse::Ok().body(format!(
+            "Image file size is: {img_size:.4} Mb; Image ID: {oid}"
+        ));
     }
     tracing::info!("No image uploaded");
 
@@ -1120,13 +1169,13 @@ pub async fn get_all_posts(
 
             while let Some(result) = user_cursor.next().await {
                 match result {
-                    Ok(document) => {
-                        blog_post.push(document);
+                    Ok(blog) => {
+                        blog_post.push(blog);
                     }
                     Err(err) => {
-                        tracing::error!("Error retrieving document: {err:#?}");
+                        tracing::error!("Error retrieving blog: {err:#?}");
                         return Err(anyhow::Error::msg(format!(
-                            "Error retrieving document: {err:#?}"
+                            "Error retrieving blog: {err:#?}"
                         )));
                     }
                 }

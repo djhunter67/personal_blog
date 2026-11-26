@@ -1,6 +1,5 @@
 <section id="main__info_cards">    
   <section id="input_and_image">
-    <div id="upload_response"></div>
     <form
       hx-post="/v1/submit_text"
       hx-swap="outerHTML"
@@ -13,17 +12,18 @@
       <input id="hidden_to_pass_the_author" hidden name="author" value="{{ content.get_email() }}">
       <button type="submit">Submit</button>
     </form>
-    
+    <label id="picture_upload_label" for="picture_upload">PICTURE UPLOAD</label>
     <input
       id="picture_upload"
       enctype="multipart/form-data"
       hx-encoding="multipart/form-data"
       hx-post="/v1/post_image"
-      hx-target="#upload_response"
+      hx-target="#filename"
       hx-swap="innerHTML"
       type="file"
       name="post_image"
       accept="image/*"
-      >
+    >    
+    <span id="filename">No File Selected</span>
   </section>
 </section>

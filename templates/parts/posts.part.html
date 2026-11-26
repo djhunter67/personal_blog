@@ -2,7 +2,11 @@
   <div class="card">
     <div class="card__header">
       <h4>{{ i + 1 }}</h4>
-      <img src="/static/rand_images/{{i}}" alt="card image">      
+      {% if card.is_image() %}
+      <img src="{{card.get_image().file}}" alt="custom image">
+	{% else %}
+      <img src="/static/rand_images/{{i}}" alt="stock image">
+	{% endif %}
       <h2>{{ card.get_title() }}</h2>
       <h3>Author: {{card.get_author()}}</h3>
     </div>
