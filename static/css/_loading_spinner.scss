@@ -1,5 +1,4 @@
 #loading {
-
 	height: 300px;
 	width: 200px;
 	background-color: #222222;
@@ -8,12 +7,19 @@
 	display: flex;
 	align-items: center;
 	justify-content: center;
+	position: fixed;
+	top: 0;
+	left: 0;
 
 	h4 {
 		color: yellow;
 	}
 
 	&__cirlce {
+	    position: fixed;
+	    top: 50%;
+	    left: 50%;
+	    z-index: 9999;
 		display: block;
 		margin: 7px auto;
 		width: 40px;

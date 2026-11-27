@@ -45,9 +45,19 @@ impl From<ImageUpload> for Image {
                 })
             },
             size: {
+                #[allow(clippy::cast_possible_truncation)]
                 value.image.as_ref().map_or_else(
                     || String::from("0"),
-                    |image_size| format!("{} MB", image_size.size / (1024 * 1024)),
+                    |image_size| {
+                        format!(
+                            "{:.4} MB",
+                            f64::from(u32::try_from(image_size.size).unwrap_or_else(|err| {
+                                tracing::error!("Unable to convert to a float: {err}");
+
+                                image_size.size as u32
+                            })) / (1024. * 1024.)
+                        )
+                    },
                 )
             },
             source: bson::Binary {

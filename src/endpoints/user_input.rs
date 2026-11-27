@@ -2,12 +2,16 @@ pub(crate) use std::{fmt::Display, fs::File};
 
 use actix_multipart::form::MultipartForm;
 use actix_web::{
-    HttpRequest, HttpResponse, delete, post,
+    HttpRequest, HttpResponse, cookie, delete, post,
     web::{self, Data, Form},
 };
 use askama::Template;
 use futures::StreamExt;
-use mongodb::bson::{self, DateTime as BsonDateTime, doc};
+use mongodb::{
+    IndexModel,
+    bson::{self, DateTime as BsonDateTime, doc},
+    options::IndexOptions,
+};
 use redis::{AsyncCommands, aio};
 use serde::{Deserialize, Serialize};
 use tracing::instrument;
@@ -859,12 +863,6 @@ pub async fn post_image(
 
     // Handle the image upload logic here
     if let Some(img) = &image.image {
-        tracing::warn!(
-            size = img.size / (1024 * 1024),
-            file_name = ?img.file_name,
-            content_type = ?img.content_type,
-        );
-
         // Give the file size in Mega Bytes not Mega bits
         let img_size: f64 = f64::from(u32::try_from(img.size).expect("")) / (1024.0 * 1024.0);
         tracing::warn!("Image size in Mb: {img_size:.3} MB");
@@ -922,25 +920,25 @@ pub async fn post_image(
             bytes,
         };
 
-        tracing::warn!("Raw image size: {}", image_to_save.size);
-        let image_size: u64 = match image_to_save
+        tracing::warn!("Raw image size: {:.4}", image_to_save.size);
+        let image_size: f32 = match image_to_save
             .size
             .split_whitespace()
             .next()
             .expect("no first value")
-            .parse::<u64>()
+            .parse::<f32>()
         {
             Ok(val) => val,
             Err(err) => {
                 tracing::error!("Unable to convert the size of the image: {err:#?}");
-                0
+                0.
             }
         };
 
-        let reference_size: u64 = 16_777_216 / (1024 * 1024);
+        let reference_size: f32 = 16_777_216. / (1024. * 1024.);
 
         tracing::warn!(
-            "Comaparing: {image_size:.2} - {reference_size:.2} => too big? {}",
+            "Comaparing: {image_size:.4} > {reference_size:.4} => {}",
             image_size > reference_size
         );
         if image_size > reference_size {
@@ -950,7 +948,19 @@ pub async fn post_image(
             ));
         }
 
-        let oid: String = match db.insert_one(image_to_save).await {
+        let unique_constraint = IndexOptions::builder().unique(true).build();
+
+        let index_model = IndexModel::builder()
+            .keys(bson::doc! { "source": 1 })
+            .options(unique_constraint)
+            .build();
+
+        if let Err(err) = db.create_index(index_model).await {
+            tracing::error!("Unable to create the unique index on images: {err}");
+            // return HttpResponse::InternalServerError().json("Index creation error: {err:?}");
+        }
+
+        let oid: String = match db.insert_one(&image_to_save).await {
             Ok(oid) => oid
                 .inserted_id
                 .as_object_id()
@@ -958,13 +968,23 @@ pub async fn post_image(
                 .to_string(),
             Err(err) => {
                 tracing::error!("Unable to insert an Image to the DB: {err}");
-                return HttpResponse::Ok().json(format!("{err}"));
+                return HttpResponse::InternalServerError().json(format!("{err}"));
             }
         };
 
-        return HttpResponse::Ok().body(format!(
-            "Image file size is: {img_size:.4} Mb; Image ID: {oid}"
-        ));
+        // return HttpResponse::Ok().body(format!(
+        //     "Image file size is: {img_size:.4} Mb; Image ID: {oid}"
+        // ));
+
+        let cookie: cookie::Cookie = cookie::Cookie::new("image_id", oid);
+
+        return HttpResponse::Ok()
+            .content_type(&*image_to_save.metadata)
+            .cookie(cookie)
+            .body(format!(
+                "<img style='margin-bottom: 2rem;' src='data:image/png;base64,{}' alt='user provided image' width='600px' height='650px'>",
+                base64::encode(&image_to_save.source.bytes)
+            ));
     }
     tracing::info!("No image uploaded");
 
