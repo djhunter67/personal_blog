@@ -1,33 +1,34 @@
 #loading {
-	height: 300px;
-	width: 200px;
-	background-color: #222222;
+	position: fixed;
+	z-index: 9999;
+	width: 120px;
+	height: 120px;;
+	// background-color: #222222;
+	background-color: rgba(0, 0, 0, 0.3);
 	border: 1px solid yellow;
-	border-radius: 5px;
+	border-radius: 2rem;
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	position: fixed;
-	top: 0;
-	left: 0;
-
+	// left: calc(50% - 8rem / 2);
+	top: 50%;
+	left: 50%;
+	
 	h4 {
 		color: yellow;
 	}
 
-	&__cirlce {
-	    position: fixed;
-	    top: 50%;
-	    left: 50%;
-	    z-index: 9999;
-		display: block;
+	#loading__circle {
+		display: fixed;
 		margin: 7px auto;
 		width: 40px;
 		height: 40px;
-		border: 5px solid rgba(255, 255, 255, 0.2);
+		border: 5px solid white;
 		border-radius: 50%;
-		border-top-color: yellow;
-		animation: spin 1s linear;
+		border-top-color: blue;
+		top: 50%;
+		left: 50%;
+		animation: spin 1s ease infinite;
 	}
 }
 

@@ -33,6 +33,11 @@
   </head>
   <body>
     <header id="template__header">
+      <aside id="template__header__logo">
+	<h1>WELCOME</h1>
+	<h3>{{ user_email  }}</h3>
+	<img src="/static/rand_images/0" alt="Personal blog default logo" width="600px" height="650px">	
+      </aside>
       <nav id="template__header__top">
 	{% include "parts/loading_spinner.html" %}
 	<button
@@ -86,10 +91,7 @@
 	</button>
 	{% endif %}      
       </nav>
-      <aside id="template__header__logo">
-	<img src="/static/rand_images/0" alt="Personal blog default logo" width="600px" height="650px">
-	<h1>WELCOME</h1><h3>{{ user_email  }}</h3>
-      </aside>
+      
     </header>
     <main id="template__pages">
       {% block individual_page_contents %}
