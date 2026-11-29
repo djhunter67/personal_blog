@@ -142,6 +142,7 @@ pub struct SettingsTemplate<'a> {
     pub is_logged_in: bool,
     pub user_email: &'a str,
     pub version: &'a str,
+    pub images: Vec<String>,
 }
 
 impl Default for SettingsTemplate<'_> {
@@ -151,6 +152,7 @@ impl Default for SettingsTemplate<'_> {
             is_logged_in: Default::default(),
             user_email: Default::default(),
             version: VERSION,
+            images: vec![],
         }
     }
 }

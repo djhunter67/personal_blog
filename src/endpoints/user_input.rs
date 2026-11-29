@@ -6,6 +6,7 @@ use actix_web::{
     web::{self, Data, Form},
 };
 use askama::Template;
+use base64::{Engine, engine::general_purpose};
 use futures::StreamExt;
 use mongodb::{
     IndexModel,
@@ -915,6 +916,8 @@ pub async fn post_image(
 
         let mut image_to_save: Image = Image::from(image);
 
+        image_to_save.user_id = Some(user_oid);
+
         image_to_save.source = bson::Binary {
             subtype: bson::spec::BinarySubtype::Generic,
             bytes,
@@ -978,12 +981,13 @@ pub async fn post_image(
 
         let cookie: cookie::Cookie = cookie::Cookie::new("image_id", oid);
 
+        let encoded: String = general_purpose::STANDARD.encode(&image_to_save.source.bytes);
+
         return HttpResponse::Ok()
             .content_type(&*image_to_save.metadata)
             .cookie(cookie)
             .body(format!(
-                "<img style='margin-bottom: 2rem;' src='data:image/png;base64,{}' alt='user provided image' width='600px' height='650px'>",
-                base64::encode(&image_to_save.source.bytes)
+                "<img style='margin-bottom: 2rem;' src='data:image/png;base64,{encoded}' alt='user provided image' width='600px' height='650px'>"
             ));
     }
     tracing::info!("No image uploaded");

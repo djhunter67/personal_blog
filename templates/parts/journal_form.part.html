@@ -6,6 +6,7 @@
       hx-target="#main__info_cards"
       hx-trigger="click from:button, keydown[ctrlKey && key=='Enter'] from:textarea"
       id="main__info_cards__journaler"
+      hx-indicator="#loading"
       >
       <input id="main__info_cards__journaler__title" type="text" name="title" placeholder="Place title here" required>
       <textarea id="main__info_cards__journaler__body" name="body" placeholder="Enter your text here" rows="6" required></textarea>
@@ -23,7 +24,8 @@
       type="file"
       name="post_image"
       accept="image/*"
+      hx-indicator="#loading"
     >    
-    <span id="filename">No File Selected</span>
+    <span id="file_info"></span>
   </section>
 </section>

@@ -45,8 +45,16 @@
     </form>
   </div>
 
-  <secton id="images">
-    <div id="images__container">
+  <secton id="settings__images">
+    <div id="settings__images__container">
+      {% for (i, image) in images.iter().enumerate() %}
+      <aside id="settings__images__container__image">
+	<img src="data:image/png;base64,{{image}}" alt="user uploaded image number: {{i}}">
+	  <div id="settings__images__container__image__buttons">
+	<button id="settings__images__container__image__buttons__delete" type="submit">DELETE</button>
+	<button id="settings__images__container__image__buttons__assign" type="submit">ASSIGN</button>
+      </aside>
+      {% endfor %}
     </div>
   </secton>
   

@@ -5,6 +5,7 @@ use actix_multipart::form::{MultipartForm, tempfile::TempFile};
 use actix_web::web;
 use actix_web::{HttpResponse, Responder};
 use mongodb::bson;
+use mongodb::bson::oid;
 use rand::seq::IndexedRandom;
 use serde::Deserialize;
 use serde::Serialize;
@@ -17,6 +18,7 @@ pub struct ImageUpload {
 
 #[derive(Debug, Serialize, Clone, Deserialize)]
 pub struct Image {
+    pub user_id: Option<oid::ObjectId>,
     pub file: String,
     pub metadata: String,
     pub size: String,
@@ -26,6 +28,7 @@ pub struct Image {
 impl From<ImageUpload> for Image {
     fn from(value: ImageUpload) -> Self {
         Self {
+            user_id: None,
             file: {
                 value.image.as_ref().map_or_else(String::new, |image_file| {
                     image_file

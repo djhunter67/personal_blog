@@ -47,6 +47,8 @@
 	  hx-swap="outerHTML"
 	  hx-trigger="click"
 	  hx-target-error="#error_template"
+	  hx-push-url="true"
+	  hx-indicator="#loading"
 	  >HOME
 	</button>
 	{% if is_logged_in %}
@@ -56,6 +58,7 @@
 	  hx-target="body"
 	  hx-swap="outerHTML"
 	  hx-push-url="false"
+	  hx-indicator="#loading"
 	  >
 	  LOGOUT
 	</button>
@@ -65,6 +68,8 @@
 	  hx-target="body"
 	  hx-swap="outerHTML"
 	  hx-trigger="click"
+	  hx-push-url="true"
+	  hx-indicator="#loading"
 	>
 	  ⚙️
 	</button>
@@ -76,6 +81,7 @@
 	  hx-target="body"
 	  hx-swap="outerHTML"
 	  hx-trigger="click"
+	  hx-push-url="true"
 	  hx-indicator="#loading"	  
 	  >
 	  LOGIN
@@ -86,6 +92,8 @@
 	  hx-target="body"
 	  hx-swap="outerHTML"
 	  hx-trigger="click"
+	  hx-push-url="true"
+	  hx-indicator="#loading"	  
 	  >
 	  REGISTER
 	</button>
@@ -106,6 +114,7 @@
       <section id="template__footer__main">
 	<button
 	  onclick="window.location.href='https://christerpher.com'"
+	  hx-indicator="#loading"
 	>
 	  ABOUT
 	</button>
@@ -115,6 +124,8 @@
 	  hx-target="#template__footer__help"
 	  hx-swap="outerHMTL"
 	  hx-trigger="click"
+	  hx-push-url="true"
+	  hx-indicator="#loading"
 	>
 	  HELP
 	</button>

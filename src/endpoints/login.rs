@@ -78,15 +78,6 @@ pub async fn login_user(
     // Check redis first
     tracing::info!("Checking the cache-layer for: {user_email}");
     let cache_key = format!("user:auth:{user_email}");
-    // let mut redis_conn: r2d2::PooledConnection<redis::Client> =
-    //     match redis_conf::establish_connection(&redis_client) {
-    //         Ok(conn) => conn,
-    //         Err(err) => {
-    //             tracing::error!("Unable to procure the cache-layer connection: {err:#?}");
-    //             return HttpResponse::InternalServerError()
-    //                 .body(format!("Unable to procure the cache layer: {err:#?}"));
-    //         }
-    //     };
 
     // Get the user's key from when the user registered
     let cached_user: String = match redis_client.as_ref().clone().get(cache_key).await {

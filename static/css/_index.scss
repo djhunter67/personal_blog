@@ -51,6 +51,7 @@ $pacific-blue: hsla(191, 59%, 55%, 1);
 			&:hover {
 				background-color: $dark-orange;
 				color: $black;
+				cursor: pointer;
 			}
 		}
 	}
@@ -310,7 +311,7 @@ $pacific-blue: hsla(191, 59%, 55%, 1);
 			}
 
 			button {
-				color: $white;
+			    color: $white;
 				background-color: $light-red;
 				font-weight: 700;
 				border: none;
@@ -324,7 +325,8 @@ $pacific-blue: hsla(191, 59%, 55%, 1);
 			}
 
 			button:hover {
-				background-color: $light-blue;
+			    background-color: $light-blue;
+			    cursor: pointer;
 			}
 		}
 	}

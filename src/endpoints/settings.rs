@@ -1,8 +1,11 @@
 use actix_multipart::form::{MultipartForm, tempfile::TempFile, text::Text};
 use actix_web::{HttpRequest, HttpResponse, get, post, web::Data};
 use askama::Template;
+use base64::Engine;
+use base64::engine::general_purpose;
+use futures::TryStreamExt;
 use mongodb::{
-    bson::{doc, oid},
+    bson::{self, doc, oid},
     options::{self, UpdateModifications},
 };
 use redis::{AsyncCommands, aio};
@@ -10,6 +13,7 @@ use tracing::instrument;
 
 use crate::{
     endpoints::templates::{self, IndexTemplate},
+    images::Image,
     models::{mongo, redis_conf::authenticated_user_id},
     personnel::users,
     security::{passworder::PassWorder, validate},
@@ -43,7 +47,7 @@ pub async fn settings_template(
     tracing::info!("Settings page loading");
 
     match authenticated_user_id(&req, &mongo_client, &redis_client).await {
-        Ok(_oid) => {
+        Ok(oid) => {
             let session_id = if let Some(cookie) = req.cookie("session_id") {
                 cookie.value().to_string()
             } else {
@@ -76,11 +80,38 @@ pub async fn settings_template(
                 }
             };
 
+            // Get all of the images for this user
+            let db = mongo::establish_connection(&mongo_client)
+                .await
+                .expect("mongo error")
+                .collection::<Image>("Images");
+
+            let filter = bson::doc! {
+                "user_id": oid
+            };
+
+            let mut cursor = match db.find(filter).await {
+                Ok(data) => data,
+                Err(err) => {
+                    tracing::error!("Unable to query all of the images: {err}");
+                    return HttpResponse::InternalServerError().json("{err:#?}");
+                }
+            };
+
+            let mut images: Vec<String> = vec![];
+
+            while let Ok(Some(image)) = cursor.try_next().await {
+                tracing::warn!("Loaded an image");
+                let encoded: String = general_purpose::STANDARD.encode(&image.source.bytes);
+                images.push(encoded);
+            }
+
             // Authenticate this endpoint
             let template = templates::SettingsTemplate {
                 title: "Settings",
                 is_logged_in: true,
                 user_email: &user.unwrap_or_default(),
+                images,
                 ..Default::default()
             };
 
