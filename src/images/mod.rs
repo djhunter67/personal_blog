@@ -1,3 +1,5 @@
+pub mod user_images;
+
 use std::path;
 
 use actix_files as fs;

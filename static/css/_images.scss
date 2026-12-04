@@ -1,0 +1,54 @@
+#images {
+    width: fit-content;
+    background-color: deeppink;
+    
+    &__container {
+	display: flex;
+	gap: 2em;
+	width: 100%;
+	flex-wrap: wrap;
+	flex: 1;
+	
+	&__image {
+	    display: grid;
+	    grid-template-columns: 1fr;
+	    grid-template-rows: 1fr 0.5fr;
+	    border: black solid 2px;
+	    gap: 2rem;
+	    border-radius: 3rem;
+	    padding: 1rem;
+	    
+	    img {  // The image inside of the button
+		grid-row: 1;
+		width: 15rem;
+		display: block;
+		object-fit: cover;
+		border-radius: 6rem;
+		border: 1px solid black;
+	    }
+	    
+	    &__buttons {  // The button container below the image
+		grid-row: 2;
+		display: flex;
+		flex-direction: column;
+		gap: 1em;
+		
+		button {
+		    cursor: pointer;
+		    border-radius: 3em;
+		    height: 3rem;
+		}
+		
+		&__delete {
+		    background-color: purple;
+		}
+		
+		&__assign {
+		    background-color: red;
+		}
+		
+	    }		
+	}
+    }
+}
+

@@ -1,7 +1,7 @@
 use crate::endpoints::{
     self, health, index, login, logout, register, settings, user_input, validate_email,
 };
-use crate::images;
+use crate::images::{self, user_images};
 use crate::settings::Settings;
 use actix_web::{self, App, HttpServer, http::KeepAlive, middleware, web};
 use mongodb::options::ClientOptions;
@@ -135,7 +135,8 @@ async fn run(
                     .service(user_input::editor_submission)
                     .service(user_input::update_text)
                     .service(user_input::delete_submission)
-                    .service(user_input::post_image),
+                    .service(user_input::post_image)
+                    .service(user_images::delete_image),
             )
             .route("/sse", web::get().to(index::sse))
     })

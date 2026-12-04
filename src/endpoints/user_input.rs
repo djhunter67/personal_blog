@@ -1,4 +1,4 @@
-pub(crate) use std::{fmt::Display, fs::File};
+use std::{fmt::Display, fs::File};
 
 use actix_multipart::form::MultipartForm;
 use actix_web::{
@@ -838,9 +838,9 @@ pub async fn validate_user(
 
 #[allow(clippy::future_not_send)]
 #[instrument(
-    name = "User Deletes a submitted blog",
+    name = "User uploads an image",
     level = "info",
-    target = "Delete Submission",
+    target = "Post an Image",
     skip(req, mongo_client, redis_client, image)
 )]
 #[post("/post_image")]
@@ -891,14 +891,6 @@ pub async fn post_image(
             return HttpResponse::Ok().body("Image is not a file");
         }
 
-        // img_file.lock().unwrap()
-
-        // let image_id = img
-        //     .file_name
-        //     .as_ref()
-        //     .expect("Image has no name")
-        //     .to_string();
-
         // Save the image to a collection of images
         let db = mongo::establish_connection(&mongo_client)
             .await
@@ -938,6 +930,7 @@ pub async fn post_image(
             }
         };
 
+        // Image size limit: 16MB-ish
         let reference_size: f32 = 16_777_216. / (1024. * 1024.);
 
         tracing::warn!(

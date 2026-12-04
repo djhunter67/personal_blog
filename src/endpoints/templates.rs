@@ -136,6 +136,12 @@ impl Default for RegisterTemplate<'_> {
 }
 
 #[derive(Template)]
+#[template(path = "parts/images.part.html")]
+pub struct ImagesTemplate {
+    pub images: Vec<String>,
+}
+
+#[derive(Template)]
 #[template(path = "settings.html")]
 pub struct SettingsTemplate<'a> {
     pub title: &'a str,
