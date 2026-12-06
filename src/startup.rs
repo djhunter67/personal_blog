@@ -89,6 +89,7 @@ async fn run(
             .wrap(middleware::DefaultHeaders::new().add(("X-Version", env!("CARGO_PKG_VERSION")))) // Security consideration
             .app_data(db_redis.clone())
             .app_data(db_mongo.clone())
+            // .app_data(web::FormConfig::default().limit(20 * 1024 * 1024)) // 20 MiB
             .service(
                 web::scope("/static")
                     .service(images::favicon)

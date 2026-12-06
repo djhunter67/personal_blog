@@ -98,12 +98,15 @@ pub async fn settings_template(
                 }
             };
 
-            let mut images: Vec<String> = vec![];
+            let mut image_binary: Vec<String> = vec![];
+            let mut image_id: Vec<oid::ObjectId> = vec![];
 
             while let Ok(Some(image)) = cursor.try_next().await {
-                tracing::warn!("Loaded an image");
+                tracing::trace!("Loaded an image");
                 let encoded: String = general_purpose::STANDARD.encode(&image.source.bytes);
-                images.push(encoded);
+
+                image_binary.push(encoded);
+                image_id.push(image.id.unwrap_or_default());
             }
 
             // Authenticate this endpoint
@@ -111,7 +114,8 @@ pub async fn settings_template(
                 title: "Settings",
                 is_logged_in: true,
                 user_email: &user.unwrap_or_default(),
-                images,
+                image_binary,
+                image_id,
                 ..Default::default()
             };
 

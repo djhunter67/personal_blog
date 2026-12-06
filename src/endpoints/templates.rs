@@ -1,4 +1,5 @@
 use askama::Template;
+use mongodb::bson::oid;
 
 use crate::{personnel::users, startup::VERSION};
 
@@ -138,7 +139,8 @@ impl Default for RegisterTemplate<'_> {
 #[derive(Template)]
 #[template(path = "parts/images.part.html")]
 pub struct ImagesTemplate {
-    pub images: Vec<String>,
+    pub image_binary: Vec<String>,
+    pub image_id: Vec<oid::ObjectId>,
 }
 
 #[derive(Template)]
@@ -148,7 +150,8 @@ pub struct SettingsTemplate<'a> {
     pub is_logged_in: bool,
     pub user_email: &'a str,
     pub version: &'a str,
-    pub images: Vec<String>,
+    pub image_binary: Vec<String>,
+    pub image_id: Vec<oid::ObjectId>,
 }
 
 impl Default for SettingsTemplate<'_> {
@@ -158,7 +161,8 @@ impl Default for SettingsTemplate<'_> {
             is_logged_in: Default::default(),
             user_email: Default::default(),
             version: VERSION,
-            images: vec![],
+            image_binary: vec![],
+            image_id: vec![],
         }
     }
 }

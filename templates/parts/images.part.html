@@ -1,14 +1,13 @@
   <section id="images">
     <div id="images__container">
-      {% for (i, image) in images.iter().enumerate() %}
+      {% for (i, (image, id)) in image_binary.iter().zip(image_id).enumerate() %}
       <aside id="images__container__image">
 	<img src="data:image/png;base64,{{image}}" alt="user uploaded image number: {{i}}">
 	  <div id="images__container__image__buttons">
 	    <button
 	      id="images__container__image__buttons__delete"
 	      type="submit"
-	      hx-delete="/v1/delete_image"
-	      hx-vals='{"source": "{{image.split_at(65535 / 2).0}}"}'
+	      hx-delete="/v1/delete_image/{{ id }}"
 	      hx-swap="outerHTML"
 	      hx-target="#images"
                      

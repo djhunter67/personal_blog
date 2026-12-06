@@ -1,8 +1,13 @@
-use actix_web::{HttpRequest, HttpResponse, delete, web::Data};
+use std::str::FromStr;
+
+use actix_web::{
+    HttpRequest, HttpResponse, delete,
+    web::{self, Data},
+};
 use askama::Template;
 use base64::{Engine, engine::general_purpose};
 use futures::TryStreamExt;
-use mongodb::bson::{self};
+use mongodb::bson::{self, oid};
 use redis::aio;
 use tracing::instrument;
 
@@ -10,7 +15,6 @@ use crate::{
     endpoints::templates::ImagesTemplate,
     images::Image,
     models::{mongo, redis_conf},
-    settings,
 };
 
 // const MAX_SIZE: usize = 16_777_216; // 16 MB
@@ -22,28 +26,16 @@ use crate::{
     target = "User Images",
     skip(req, mongo_client, redis_client)
 )]
-#[delete("/delete_image")]
+#[delete("/delete_image/{image_id}")]
 pub async fn delete_image(
     mongo_client: Data<mongodb::Client>,
     redis_client: Data<aio::ConnectionManager>,
     req: HttpRequest,
+    image_id: web::Path<String>,
 ) -> HttpResponse {
     tracing::info!("Deleting an uploaded image");
 
-    // tracing::warn!("match info: {:#?}", req.match_info());
-
-    let data = req.full_url();
-
-    // tracing::warn!("Data: {:#?}", data.query().expect("no query"));
-    // let image: Image =
-    //     serde_json::from_str(data.query().expect("No query")).expect("fail to deserialize");
-
-    let source = data
-        .query()
-        .expect("no query")
-        .split('=')
-        .next_back()
-        .expect("no last value");
+    tracing::warn!("match info: {:#?}", image_id);
 
     let user_oid = match redis_conf::authenticated_user_id(&req, &mongo_client, &redis_client).await
     {
@@ -54,52 +46,39 @@ pub async fn delete_image(
         }
     };
 
-    tracing::warn!("The oid of the User trying to delete: {user_oid:#?}");
-
-    let db = match mongo::establish_connection(&mongo_client.as_ref().clone()).await {
-        Ok(db) => db,
+    let image_id = match oid::ObjectId::from_str(&image_id) {
+        Ok(val) => val,
         Err(err) => {
-            tracing::error!("Unable to procure the database: {err:#?}");
-            return HttpResponse::InternalServerError().json(format!("{err}"));
-        }
-    }
-    .collection::<Image>(&match settings::get() {
-        Ok(settings) => settings.mongo.collection,
-        Err(err) => {
-            tracing::error!("Unable to procure database settings: {err:#?}");
-            return HttpResponse::InternalServerError().json(format!("{err}"));
-        }
-    });
-
-    // let filter = bson::doc! {
-    //     "source": source
-    // };
-
-    let filter = bson::doc! {
-        "source": { "$exists": true },
-        "$expr": {
-            "$eq": [
-                { "$substrCP": ["$source", 0, 255]},
-                source
-            ]
+            tracing::warn!("Invalid image identification: {err}");
+            return HttpResponse::NotAcceptable().json(format!("{err}"));
         }
     };
 
-    match db.delete_one(filter).await {
-        Ok(result) => {
-            tracing::info!("Deleted the image: {result:#?}");
-        }
-        Err(err) => {
-            tracing::error!("Failed to delete the image: {err}");
-            return HttpResponse::InternalServerError().json(format!("{err}"));
-        }
-    }
+    tracing::warn!("The oid of the User trying to delete: {user_oid:#?}");
 
     // Get all of the images for this user
     let db = mongo::establish_connection(&mongo_client)
         .await
         .expect("mongo error")
         .collection::<Image>("Images");
+
+    tracing::warn!("user oid: {}", user_oid);
+
+    let filter = bson::doc! {
+        "source": {"$exists": true },
+        "_id":  image_id ,
+    };
+
+    // Delete the image
+    match db.find_one_and_delete(filter).await {
+        Ok(result) => {
+            tracing::warn!("DB result: {}", result.is_some());
+        }
+        Err(err) => {
+            tracing::error!("Failed to delete the image: {err:#?}");
+            return HttpResponse::InternalServerError().json(format!("{err}"));
+        }
+    }
 
     let filter = bson::doc! {
         "user_id": user_oid
@@ -113,15 +92,20 @@ pub async fn delete_image(
         }
     };
 
-    let mut images: Vec<String> = vec![];
+    let mut image_binary: Vec<String> = vec![];
+    let mut image_id: Vec<oid::ObjectId> = vec![];
 
     while let Ok(Some(image)) = cursor.try_next().await {
-        tracing::warn!("Loaded an image");
+        tracing::info!("Loaded an image");
         let encoded: String = general_purpose::STANDARD.encode(&image.source.bytes);
-        images.push(encoded);
+        image_binary.push(encoded);
+        image_id.push(image.id.unwrap_or_default());
     }
 
-    let template = ImagesTemplate { images };
+    let template = ImagesTemplate {
+        image_binary,
+        image_id,
+    };
 
     let render = template.render().expect("failed to render");
 
