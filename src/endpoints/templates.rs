@@ -255,3 +255,9 @@ impl<'a> ErrorPage<'a> {
 pub struct HelperTemplate {
     pub message: String,
 }
+
+#[derive(Template)]
+#[template(path = "parts/hero_insert.part.html")]
+pub struct HeroTemplate {
+    pub encoded: String,
+}

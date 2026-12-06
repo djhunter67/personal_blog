@@ -17,8 +17,6 @@ use crate::{
     models::{mongo, redis_conf},
 };
 
-// const MAX_SIZE: usize = 16_777_216; // 16 MB
-
 #[allow(clippy::future_not_send)]
 #[instrument(
     name = "User Deletes a submitted blog",
@@ -35,8 +33,6 @@ pub async fn delete_image(
 ) -> HttpResponse {
     tracing::info!("Deleting an uploaded image");
 
-    tracing::warn!("match info: {:#?}", image_id);
-
     let user_oid = match redis_conf::authenticated_user_id(&req, &mongo_client, &redis_client).await
     {
         Ok(user_oid) => user_oid,
@@ -45,6 +41,8 @@ pub async fn delete_image(
             return HttpResponse::Unauthorized().finish();
         }
     };
+
+    tracing::warn!("The image ID found: {image_id}");
 
     let image_id = match oid::ObjectId::from_str(&image_id) {
         Ok(val) => val,
@@ -70,9 +68,9 @@ pub async fn delete_image(
     };
 
     // Delete the image
-    match db.find_one_and_delete(filter).await {
+    match db.delete_one(filter).await {
         Ok(result) => {
-            tracing::warn!("DB result: {}", result.is_some());
+            tracing::warn!("DB result: {}", result.deleted_count.gt(&0));
         }
         Err(err) => {
             tracing::error!("Failed to delete the image: {err:#?}");
@@ -99,7 +97,7 @@ pub async fn delete_image(
         tracing::info!("Loaded an image");
         let encoded: String = general_purpose::STANDARD.encode(&image.source.bytes);
         image_binary.push(encoded);
-        image_id.push(image.id.unwrap_or_default());
+        image_id.push(image.id);
     }
 
     let template = ImagesTemplate {

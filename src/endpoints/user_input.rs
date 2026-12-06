@@ -2,7 +2,7 @@ use std::{fmt::Display, fs::File};
 
 use actix_multipart::form::MultipartForm;
 use actix_web::{
-    HttpRequest, HttpResponse, cookie, delete, post,
+    HttpRequest, HttpResponse, delete, post,
     web::{self, Data, Form},
 };
 use askama::Template;
@@ -18,7 +18,7 @@ use serde::{Deserialize, Serialize};
 use tracing::instrument;
 
 use crate::{
-    endpoints::templates::{IndexTemplate, IndivPost, JournalPostEditor},
+    endpoints::templates::{self, IndexTemplate, IndivPost, JournalPostEditor},
     images::{Image, ImageUpload},
     models::{
         mongo::{self, JournalDraft},
@@ -956,7 +956,7 @@ pub async fn post_image(
             // return HttpResponse::InternalServerError().json("Index creation error: {err:?}");
         }
 
-        let oid: String = match db.insert_one(&image_to_save).await {
+        let _oid: String = match db.insert_one(&image_to_save).await {
             Ok(oid) => oid
                 .inserted_id
                 .as_object_id()
@@ -972,16 +972,23 @@ pub async fn post_image(
         //     "Image file size is: {img_size:.4} Mb; Image ID: {oid}"
         // ));
 
-        let cookie: cookie::Cookie = cookie::Cookie::new("image_id", oid);
+        // let cookie: cookie::Cookie = cookie::Cookie::new("image_id", oid);
 
         let encoded: String = general_purpose::STANDARD.encode(&image_to_save.source.bytes);
 
+        let hero_template = templates::HeroTemplate { encoded };
+        let rendered = match hero_template.render() {
+            Ok(val) => val,
+            Err(err) => {
+                tracing::error!("Unable to render the hero image: {err}");
+                return HttpResponse::InternalServerError().json(format!("{err}"));
+            }
+        };
+
         return HttpResponse::Ok()
             .content_type(&*image_to_save.metadata)
-            .cookie(cookie)
-            .body(format!(
-                "<img style='margin-bottom: 2rem;' src='data:image/png;base64,{encoded}' alt='user provided image' width='600px' height='650px'>"
-            ));
+            // .cookie(cookie)
+            .body(rendered);
     }
     tracing::info!("No image uploaded");
 

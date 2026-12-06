@@ -21,7 +21,7 @@ pub struct ImageUpload {
 #[derive(Debug, Serialize, Clone, Deserialize)]
 pub struct Image {
     #[serde(rename = "_id")]
-    pub id: Option<oid::ObjectId>,
+    pub id: oid::ObjectId,
     pub user_id: Option<oid::ObjectId>,
     pub file: String,
     pub metadata: String,
@@ -32,7 +32,7 @@ pub struct Image {
 impl From<ImageUpload> for Image {
     fn from(value: ImageUpload) -> Self {
         Self {
-            id: None,
+            id: oid::ObjectId::default(), // Will generate a random OID
             user_id: None,
             file: {
                 value.image.as_ref().map_or_else(String::new, |image_file| {

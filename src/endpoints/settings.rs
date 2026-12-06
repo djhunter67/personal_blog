@@ -46,88 +46,81 @@ pub async fn settings_template(
 ) -> HttpResponse {
     tracing::info!("Settings page loading");
 
-    match authenticated_user_id(&req, &mongo_client, &redis_client).await {
-        Ok(oid) => {
-            let session_id = if let Some(cookie) = req.cookie("session_id") {
-                cookie.value().to_string()
-            } else {
-                tracing::error!("User cookie not found: {req:#?}");
-                return HttpResponse::Unauthorized().body(format!(
-                    "No session found: {:#?}",
-                    req.cookies().expect("No cookies found")
-                ));
-            };
-
-            // let mut red_conn = match redis_conf::establish_connection(&redis_client) {
-            //     Ok(conn) => conn,
-            //     Err(err) => {
-            //         tracing::error!("Unable to acquire the cache layer connection: {err:#?}");
-            //         return HttpResponse::InternalServerError()
-            //             .body(format!("Cache layer error: {err:#?}"));
-            //     }
-            // };
-
-            tracing::info!("Creating the session key");
-            let session_key = format!("session:{session_id}");
-
-            tracing::info!("Searching for the session key: {session_key}");
-            let user: Option<String> = match redis_client.as_ref().clone().get(session_key).await {
-                Ok(result) => result,
-                Err(err) => {
-                    tracing::error!("Error accessing the cache layer: {err:#?}");
-                    return HttpResponse::InternalServerError()
-                        .body(format!("Unable to acquire the cache layer: {err:#?}"));
-                }
-            };
-
-            // Get all of the images for this user
-            let db = mongo::establish_connection(&mongo_client)
-                .await
-                .expect("mongo error")
-                .collection::<Image>("Images");
-
-            let filter = bson::doc! {
-                "user_id": oid
-            };
-
-            let mut cursor = match db.find(filter).await {
-                Ok(data) => data,
-                Err(err) => {
-                    tracing::error!("Unable to query all of the images: {err}");
-                    return HttpResponse::InternalServerError().json("{err:#?}");
-                }
-            };
-
-            let mut image_binary: Vec<String> = vec![];
-            let mut image_id: Vec<oid::ObjectId> = vec![];
-
-            while let Ok(Some(image)) = cursor.try_next().await {
-                tracing::trace!("Loaded an image");
-                let encoded: String = general_purpose::STANDARD.encode(&image.source.bytes);
-
-                image_binary.push(encoded);
-                image_id.push(image.id.unwrap_or_default());
-            }
-
-            // Authenticate this endpoint
-            let template = templates::SettingsTemplate {
-                title: "Settings",
-                is_logged_in: true,
-                user_email: &user.unwrap_or_default(),
-                image_binary,
-                image_id,
-                ..Default::default()
-            };
-
-            let template = template.render().expect("Login page render error");
-
-            return HttpResponse::Ok().body(template);
-        }
+    let oid = match authenticated_user_id(&req, &mongo_client, &redis_client).await {
+        Ok(oid) => oid,
         Err(err) => {
             tracing::error!("User not authorized to change the settings: {err:#?}");
             return HttpResponse::Unauthorized().json("User cookie expired or user not authorized");
         }
+    };
+
+    let session_id = if let Some(cookie) = req.cookie("session_id") {
+        cookie.value().to_string()
+    } else {
+        tracing::error!("User cookie not found: {req:#?}");
+        return HttpResponse::Unauthorized().body(format!(
+            "No session found: {:#?}",
+            req.cookies().expect("No cookies found")
+        ));
+    };
+
+    tracing::info!("Creating the session key");
+    let session_key = format!("session:{session_id}");
+
+    tracing::info!("Searching for the session key: {session_key}");
+    let user: Option<String> = match redis_client.as_ref().clone().get(session_key).await {
+        Ok(result) => result,
+        Err(err) => {
+            tracing::error!("Error accessing the cache layer: {err:#?}");
+            return HttpResponse::InternalServerError()
+                .body(format!("Unable to acquire the cache layer: {err:#?}"));
+        }
+    };
+
+    // Get all of the images for this user
+    let db = mongo::establish_connection(&mongo_client)
+        .await
+        .expect("mongo error")
+        .collection::<Image>("Images");
+
+    let filter = bson::doc! {
+        "user_id": oid
+    };
+
+    tracing::info!("Looking for matching images");
+    let mut cursor = match db.find(filter).await {
+        Ok(data) => data,
+        Err(err) => {
+            tracing::error!("Unable to query all of the images: {err}");
+            return HttpResponse::InternalServerError().json("{err:#?}");
+        }
+    };
+
+    let mut image_binary: Vec<String> = vec![];
+    let mut image_id: Vec<oid::ObjectId> = vec![];
+
+    while let Ok(Some(image)) = cursor.try_next().await {
+        tracing::trace!("Loaded an image");
+        let encoded: String = general_purpose::STANDARD.encode(&image.source.bytes);
+
+        // Below is an opportunity for the ID to misalign to the image; A hashmap would work here
+        image_binary.push(encoded);
+        image_id.push(image.id);
     }
+
+    // Authenticate this endpoint
+    let template = templates::SettingsTemplate {
+        title: "Settings",
+        is_logged_in: true,
+        user_email: &user.unwrap_or_default(),
+        image_binary,
+        image_id,
+        ..Default::default()
+    };
+
+    let template = template.render().expect("Login page render error");
+
+    return HttpResponse::Ok().body(template);
 }
 
 /// All input are optional

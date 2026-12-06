@@ -10,9 +10,10 @@
 	      hx-delete="/v1/delete_image/{{ id }}"
 	      hx-swap="outerHTML"
 	      hx-target="#images"
+	      hx-indicator="#loading"
                      
 	    >DELETE</button>
-	<button id="images__container__image__buttons__assign" type="submit">ASSIGN</button>
+	<button id="images__container__image__buttons__assign" disabled type="submit">ASSIGN</button>
       </aside>
       {% endfor %}
     </div>
