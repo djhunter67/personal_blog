@@ -26,7 +26,7 @@ impl PassWorder {
     #[instrument(
         name = "Password Encryption",
         level = "info",
-        target = "sundayLifeServices web app",
+        target = "personal_blog web app",
         // skip(pw)
     )]
     pub fn new(pw: &str) -> Self {
@@ -36,7 +36,7 @@ impl PassWorder {
     #[instrument(
         name = "User registration attempted",
         level = "info",
-        target = "sundayLifeServices web app"
+        target = "personal_blog web app"
     )]
     pub fn get(self) -> String {
         self.pw
@@ -46,7 +46,7 @@ impl PassWorder {
     #[instrument(
         name = "Password Encryption",
         level = "info",
-        target = "sundayLifeServices web app",
+        target = "personal_blog web app",
         skip(self)
     )]
     #[must_use = "Encrypt plain text passwords"]
@@ -70,7 +70,7 @@ impl PassWorder {
     #[instrument(
         name = "Password Salting",
         level = "info",
-        target = "sundayLifeServices web app",
+        target = "personal_blog web app",
         skip(self)
     )]
     #[must_use = "Salt encrypted passwords"]
@@ -98,7 +98,7 @@ impl PassWorder {
     #[instrument(
         name = "Password Peppering",
         level = "info",
-        target = "sundayLifeServices web app",
+        target = "personal_blog web app",
         skip(self)
     )]
     #[must_use = "To pepper encrypted and salted passwords"]
@@ -116,7 +116,7 @@ impl PassWorder {
     #[instrument(
         name = "Password deconstructor",
         level = "info",
-        target = "sundayLifeServices web app",
+        target = "personal_blog web app",
         skip(self)
     )]
     pub fn deconstruct(&self) -> (String, String, String) {

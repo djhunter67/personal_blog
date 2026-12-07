@@ -168,7 +168,7 @@ pub async fn icon_large() -> Result<fs::NamedFile, actix_web::Error> {
 )]
 pub async fn link_preview() -> Result<fs::NamedFile, actix_web::Error> {
     tracing::info!("Serving the link preview");
-    let filename = "icon_1200x627.png";
+    let filename = "1200x627_head_shot.png";
     let path: path::PathBuf = ["static", "imgs", filename].iter().collect();
 
     let file = match fs::NamedFile::open(path) {

@@ -10,7 +10,7 @@ use crate::endpoints::templates::IndexTemplate;
 #[instrument(
     name = "User logout attempted",
     level = "info",
-    target = "sundayLifeServices web app",
+    target = "personal_blog web app",
     skip(redis_client, req)
 )]
 pub async fn logout(

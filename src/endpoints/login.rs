@@ -38,7 +38,7 @@ pub struct LoginUser {
 #[instrument(
     name = "User login attempted",
     level = "info",
-    target = "sundayLifeServices web app"
+    target = "personal_blog web app"
 )]
 pub async fn login_template() -> HttpResponse {
     debug!("Login page loaded");
@@ -57,7 +57,7 @@ pub async fn login_template() -> HttpResponse {
 #[instrument(
     name = "User login attempted",
     level = "info",
-    target = "sundayLifeServices web app",
+    target = "personal_blog web app",
     skip(body, mongo_client, redis_client)
 )]
 pub async fn login_user(

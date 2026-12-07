@@ -1,7 +1,7 @@
 {
-  "name": "Sunday Life Services",
+  "name": "Personal Blog",
   "short_name": "Sunday Life",
-  "description": "Sunday Life Services personal web application",
+  "description": "Personal Blog personal web application",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

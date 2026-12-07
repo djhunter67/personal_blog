@@ -31,7 +31,7 @@ pub struct RegisterUser {
 #[instrument(
     name = "User registration attempted",
     level = "info",
-    target = "sundayLifeServices web app"
+    target = "personal_blog web app"
 )]
 pub async fn register_template() -> HttpResponse {
     let template = templates::RegisterTemplate {
@@ -48,7 +48,7 @@ pub async fn register_template() -> HttpResponse {
 #[instrument(
     name = "User registration attempted",
     level = "info",
-    target = "sundayLifeServices web app",
+    target = "personal_blog web app",
     skip(body, mongo_client, redis_client)
 )]
 pub async fn register_user(

@@ -14,7 +14,7 @@ use crate::settings;
 #[instrument(
     name = "Get Connection Pool for MongoDb",
     level = "info",
-    target = "sundayLifeServices web app",
+    target = "personal_blog web app",
     skip(manager)
 )]
 /// # Result
