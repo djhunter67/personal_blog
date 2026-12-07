@@ -137,7 +137,8 @@ async fn run(
                     .service(user_input::update_text)
                     .service(user_input::delete_submission)
                     .service(user_input::post_image)
-                    .service(user_images::delete_image),
+                    .service(user_images::delete_image)
+                    .service(user_images::assign_image),
             )
             .route("/sse", web::get().to(index::sse))
     })

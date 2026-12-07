@@ -261,3 +261,7 @@ pub struct HelperTemplate {
 pub struct HeroTemplate {
     pub encoded: String,
 }
+
+#[derive(Template)]
+#[template(path = "assign_image.html")]
+pub struct AssignImageTemplate {}

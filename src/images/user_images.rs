@@ -1,7 +1,7 @@
 use std::str::FromStr;
 
 use actix_web::{
-    HttpRequest, HttpResponse, delete,
+    HttpRequest, HttpResponse, delete, get,
     web::{self, Data},
 };
 use askama::Template;
@@ -108,4 +108,21 @@ pub async fn delete_image(
     let render = template.render().expect("failed to render");
 
     HttpResponse::Ok().body(render)
+}
+
+#[allow(clippy::future_not_send)]
+#[instrument(
+    name = "User Deletes a submitted blog",
+    level = "info",
+    target = "User Images",
+    skip(req, mongo_client, redis_client)
+)]
+#[get("/assign_image")]
+pub async fn assign_image(
+    mongo_client: Data<mongodb::Client>,
+    redis_client: Data<aio::ConnectionManager>,
+    req: HttpRequest,
+    image_id: web::Path<String>,
+) -> HttpResponse {
+    HttpResponse::Ok().body("<h1>Assign an image</h1>")
 }
