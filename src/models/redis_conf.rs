@@ -1,5 +1,7 @@
 //! Initialize and return a connection to the ``Redis`` database.
 
+use std::fmt;
+
 use actix_web::{HttpRequest, web::Data};
 use mongodb::bson::oid::ObjectId;
 
@@ -19,6 +21,16 @@ pub enum AuthenticationError {
     MissingSession,
     InvalidSession,
     Redis,
+}
+
+impl fmt::Display for AuthenticationError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidSession => write!(f, "Invalid Session"),
+            Self::MissingSession => write!(f, "Missing Session"),
+            Self::Redis => write!(f, "Cache Layer Issue "),
+        }
+    }
 }
 
 /// # Errors

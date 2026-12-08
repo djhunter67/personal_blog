@@ -1,0 +1,68 @@
+<header id="template__header">
+  <aside id="template__header__logo">
+    <h1>WELCOME</h1>
+    <h3>{{ user_email  }}</h3>
+    <img src="/static/rand_images/0" alt="Personal blog default logo" width="600px" height="650px">	
+  </aside>
+  <nav id="template__header__top">
+    {% include "parts/loading_spinner.html" %}
+    <button
+      id="template__header__top__home"
+      hx-get="/"
+      hx-target="body"
+      hx-swap="outerHTML"
+      hx-trigger="click"
+      hx-target-error="#error_template"
+      hx-push-url="false"
+      hx-indicator="#loading"
+    >HOME
+    </button>
+    {% if is_logged_in %}
+    <button
+      id="template__header__top__login"
+      hx-get="/v1/logout"
+      hx-target="body"
+      hx-swap="outerHTML"
+      hx-push-url="false"
+      hx-indicator="#loading"
+    >
+      LOGOUT
+    </button>
+    <button
+      id="template__header__top__settings"
+      hx-get="/v1/settings"
+      hx-target="body"
+      hx-swap="outerHTML"
+      hx-trigger="click"
+      hx-push-url="false"
+      hx-indicator="#loading"
+    >
+      ⚙️
+    </button>
+    {% endif %}
+	{% if !is_logged_in %}
+    <button
+      id="template__header__top__login"
+      hx-get="/v1/login"
+      hx-target="body"
+      hx-swap="outerHTML"
+      hx-trigger="click"
+      hx-push-url="false"
+      hx-indicator="#loading"	  
+    >
+      LOGIN
+    </button>	
+    <button
+      id="template__header__top__signup"
+      hx-get="/v1/register"
+      hx-target="body"
+      hx-swap="outerHTML"
+      hx-trigger="click"
+      hx-push-url="false"
+      hx-indicator="#loading"	  
+    >
+      REGISTER
+    </button>
+    {% endif %}      
+  </nav>  
+</header>

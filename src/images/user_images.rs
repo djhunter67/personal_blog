@@ -12,7 +12,7 @@ use redis::aio;
 use tracing::instrument;
 
 use crate::{
-    endpoints::templates::ImagesTemplate,
+    endpoints::templates::{AssignImageTemplate, ImagesTemplate},
     images::Image,
     models::{mongo, redis_conf},
 };
@@ -122,7 +122,27 @@ pub async fn assign_image(
     mongo_client: Data<mongodb::Client>,
     redis_client: Data<aio::ConnectionManager>,
     req: HttpRequest,
-    image_id: web::Path<String>,
+    // image_id: web::Path<String>,
 ) -> HttpResponse {
-    HttpResponse::Ok().body("<h1>Assign an image</h1>")
+    let _oid = match redis_conf::authenticated_user_id(&req, &mongo_client, &redis_client).await {
+        Ok(id) => id,
+        Err(err) => {
+            tracing::error!("Unable to authorize the user: {err}");
+            return HttpResponse::Unauthorized()
+                .body(format!("<h1 style='justify-self:center'>{err}</h1>"));
+        }
+    };
+
+    let template = AssignImageTemplate {};
+
+    let render = match template.render() {
+        Ok(render) => render,
+        Err(err) => {
+            tracing::error!("Unable to render the Assign image template: {err}");
+            return HttpResponse::InternalServerError()
+                .body(format!("<h1 style=align-self:'center'>{err}</h1>"));
+        }
+    };
+
+    HttpResponse::Ok().body(render)
 }
