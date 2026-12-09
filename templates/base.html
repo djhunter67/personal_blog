@@ -42,29 +42,6 @@
 	{% endblock %}
       </div>
     </main>
-    <footer id="template__footer">
-      <section id="template__footer__main">
-	<button
-	  onclick="window.location.href='https://christerpher.com'"
-	  hx-indicator="#loading"
-	>
-	  ABOUT
-	</button>
-	<button
-	  id="template__footer__help"
-	  hx-get="/help"
-	  hx-target="#template__footer__help"
-	  hx-swap="outerHMTL"
-	  hx-trigger="click"
-	  hx-push-url="false"
-	  hx-indicator="#loading"
-	>
-	  HELP
-	</button>
-      </section>
-      <aside id="template__footer__version">
-	V.{{ version }}
-      </aside>
-    </footer>
+    {% include "footer.html" %}
   </body>
 </html>

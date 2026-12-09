@@ -1,6 +1,12 @@
 #images {
     width: fit-content;
     width: 90%;
+
+    h1 {
+	font-size: xx-large;
+	color: blue;
+	text-align: center;
+    }
     
     &__container {
 	display: flex;

@@ -4,11 +4,6 @@
     {% if is_logged_in %}    
     <div hx-ext="response-targets">
       <button
-	onclick="window.location.href='https://christerpher.com'"
-	>
-        ABOUT
-      </button>
-      <button
         hx-get="/v1/create_post"
         hx-target="#main__info_cards"
         hx-swap="outerHTML"

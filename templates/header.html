@@ -29,6 +29,16 @@
       LOGOUT
     </button>
     <button
+      id="template__header__top__login"
+      hx-get="/v1/images_page"
+      hx-target="body"
+      hx-swap="outerHTML"
+      hx-push-url="true"
+      hx-indicator="#loading"
+    >
+      IMAGES
+    </button>
+    <button
       id="template__header__top__settings"
       hx-get="/v1/settings"
       hx-target="body"
